@@ -88,7 +88,7 @@
     <string name="group_switcher_invite">\'%1$s\'에 가족 초대하기</string>
     <string name="group_member_count">%1$d명</string>
     <string name="invite_share_chooser">초대 코드 보내기</string>
-    <string name="invite_share_text">FamLog 가족 그룹 \'%1$s\'에 초대해요.\n앱에서 [초대 코드로 참여하기]를 누르고 아래 코드를 입력하세요.\n\n초대 코드: %2$s\n(7일 동안 쓸 수 있어요)</string>
+    <string name="invite_share_text">FamLog 가족 그룹 \'%1$s\'에 초대해요.\n아래 링크를 누르거나, 앱에서 [초대 코드로 참여하기]를 누르고 코드를 입력하세요.\n\n%3$s\n초대 코드: %2$s\n(7일 동안 쓸 수 있어요)</string>
 
     <!-- 채팅 (S10: SCR-10·11·12) -->
     <string name="chat_list_section">내 가족 그룹</string>

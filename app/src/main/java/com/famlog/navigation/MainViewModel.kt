@@ -31,7 +31,7 @@ import javax.inject.Inject
 
 sealed interface MainEvent {
     data class Navigate(val destination: StartDestination) : MainEvent
-    data class ShareInvite(val groupName: String, val code: String) : MainEvent
+    data class ShareInvite(val groupName: String, val code: String, val link: String) : MainEvent
     data class Message(val text: UiText) : MainEvent
 
     /** 전환을 마쳤거나 다른 화면으로 가므로 시트를 닫는다 */
@@ -132,7 +132,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    /** 현재 그룹 초대 코드를 발급해 공유한다 (그룹장·관리자, GRP-02). 링크는 도메인이 정해지면 붙인다 */
+    /** 현재 그룹 초대 코드와 링크(App Links)를 발급해 공유한다 (그룹장·관리자, GRP-02) */
     fun invite() {
         if (busy.value.inviting) return
         busy.update { it.copy(inviting = true) }
@@ -144,7 +144,7 @@ class MainViewModel @Inject constructor(
                 return@launch
             }
             when (val result = groupRepository.issueInvite(group.id)) {
-                is ApiResult.Success -> _events.send(MainEvent.ShareInvite(group.name, result.value.code))
+                is ApiResult.Success -> _events.send(MainEvent.ShareInvite(group.name, result.value.code, result.value.link))
                 else -> _events.send(MainEvent.Message(result.toUiText()))
             }
             busy.update { it.copy(inviting = false) }

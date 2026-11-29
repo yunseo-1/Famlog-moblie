@@ -96,7 +96,7 @@ fun FamlogNavHost(
         viewModel.events.collect { event ->
             when (event) {
                 is MainEvent.Navigate -> navController.navigateTo(event.destination)
-                is MainEvent.ShareInvite -> context.shareInvite(event.groupName, event.code)
+                is MainEvent.ShareInvite -> context.shareInvite(event.groupName, event.code, event.link)
                 is MainEvent.Message -> snackbarHostState.showSnackbar(event.text.asString(context))
                 MainEvent.CloseSwitcher -> showSwitcher = false
             }
@@ -107,11 +107,13 @@ fun FamlogNavHost(
     val currentTab = backStackEntry?.destination?.topLevelDestination()
 
     // 알림을 눌렀으면 시작 분기(로그인·그룹 확인)를 마친 뒤 그 화면을 연다. 채팅방 바닥은 채팅 탭, 일정 상세 바닥은 캘린더 탭
+    // 초대 링크는 그룹이 없어 그룹 시작 화면에 머무는 경우에도 연다
     val openTarget by viewModel.openTarget.collectAsStateWithLifecycle()
     val inMain = backStackEntry?.destination?.isMainArea() == true
-    LaunchedEffect(openTarget, inMain) {
+    val inGroupStart = backStackEntry?.destination?.hasRoute(GroupStartRoute::class) == true
+    LaunchedEffect(openTarget, inMain, inGroupStart) {
         val target = openTarget ?: return@LaunchedEffect
-        if (!inMain) return@LaunchedEffect
+        if (!inMain && !(target is OpenTarget.JoinInvite && inGroupStart)) return@LaunchedEffect
         viewModel.consumePendingOpen()
         when (target) {
             is OpenTarget.Chat -> navController.navigate(ChatRoomRoute(target.groupId)) { popUpTo(ChatRoute) }
@@ -121,6 +123,14 @@ fun FamlogNavHost(
             }
             OpenTarget.DataExport -> navController.navigate(DataExportRoute) { launchSingleTop = true }
             OpenTarget.Sessions -> navController.navigate(SessionsRoute) { launchSingleTop = true }
+            is OpenTarget.JoinInvite -> if (inMain) {
+                navController.navigate(GroupStartRoute(GroupStartMode.JOIN, canGoBack = true, inviteCode = target.code))
+            } else {
+                // 그룹이 없는 첫 화면: 같은 자리에서 코드를 채운 화면으로 바꾼다 (뒤로 가면 고르기 화면)
+                navController.navigate(GroupStartRoute(inviteCode = target.code)) {
+                    popUpTo<GroupStartRoute> { inclusive = true }
+                }
+            }
         }
     }
 
@@ -157,6 +167,7 @@ fun FamlogNavHost(
                     onBack = if (route.canGoBack) ({ navController.popBackStack() }) else null,
                     // 그룹이 없으면 채팅 탭 설정에 닿지 못하므로 여기서도 (계정 삭제·로그아웃)
                     onOpenSettings = if (route.canGoBack) null else ({ navController.navigate(SettingsRoute) }),
+                    initialCode = route.inviteCode,
                 )
             }
             composable<RoleSetupRoute> {

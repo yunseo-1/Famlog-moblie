@@ -56,6 +56,15 @@ class GroupStartViewModel @Inject constructor(
 
     fun clearMessage() = _state.update { it.copy(message = null) }
 
+    private var prefilled = false
+
+    /** 초대 링크로 온 코드를 처음 한 번만 채운다. 화면이 다시 만들어져도 사용자가 고친 코드를 덮지 않는다 */
+    fun prefillCode(code: String) {
+        if (prefilled) return
+        prefilled = true
+        onCodeChange(code)
+    }
+
     fun create() {
         if (!_state.value.canCreate) return
         submit { groupRepository.create(_state.value.name.trim()) }

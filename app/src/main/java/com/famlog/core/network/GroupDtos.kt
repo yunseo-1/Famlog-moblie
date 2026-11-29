@@ -89,4 +89,4 @@ fun MemberResponse.toModel() = Member(
 
 fun GroupDetailResponse.toModel() = GroupDetail(id, name, groupRoleOf(myRole), members.map { it.toModel() })
 
-fun InviteResponse.toModel() = Invite(code, expiresAt)
+fun InviteResponse.toModel() = Invite(code, link, expiresAt)

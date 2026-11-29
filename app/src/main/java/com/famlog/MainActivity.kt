@@ -21,6 +21,7 @@ import com.famlog.core.security.DeviceAuth
 import com.famlog.feature.settings.AppLockContent
 import com.famlog.core.push.PushNotifier
 import com.famlog.debug.BuildTypeSetup
+import com.famlog.feature.group.inviteCodeFromLink
 import com.famlog.navigation.FamlogNavHost
 import com.famlog.navigation.OpenTarget
 import com.famlog.navigation.PendingOpen
@@ -40,7 +41,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         BuildTypeSetup.onCreate(this)
-        // 화면 회전 등으로 다시 만들어질 때는 같은 알림 탭을 다시 처리하지 않는다
+        // 화면 회전 등으로 다시 만들어질 때는 같은 알림 탭·링크를 다시 처리하지 않는다
         if (savedInstanceState == null) handleNotificationTap(intent)
         setContent {
             FamLogTheme {
@@ -77,7 +78,7 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /** 앱이 떠 있을 때 알림을 누르면 (CLEAR_TOP·SINGLE_TOP) 여기로 온다 */
+    /** 앱이 떠 있을 때 알림을 누르면 (CLEAR_TOP·SINGLE_TOP) 여기로 온다. 초대 링크도 이 화면이 맨 위면 여기로 온다 */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleNotificationTap(intent)
@@ -86,6 +87,12 @@ class MainActivity : FragmentActivity() {
     private fun handleNotificationTap(intent: Intent) {
         // 최근 앱 목록에서 다시 열면 예전 알림의 intent가 그대로 오므로 무시한다
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.action == Intent.ACTION_VIEW) {
+            // 초대 링크 (App Links, GRP-02). 코드 외 값은 쓰지 않는다
+            intent.dataString?.let(::inviteCodeFromLink)?.let { pendingOpen.open(OpenTarget.JoinInvite(it)) }
+            intent.data = null
+            return
+        }
         val groupId = intent.getLongExtra(PushNotifier.EXTRA_GROUP_ID, -1L)
         val scheduleId = intent.getLongExtra(PushNotifier.EXTRA_SCHEDULE_ID, -1L)
         when {

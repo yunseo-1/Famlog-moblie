@@ -64,7 +64,7 @@ data class ChatRoomUiState(
 
 sealed interface ChatRoomEvent {
     data class Message(val text: UiText) : ChatRoomEvent
-    data class ShareInvite(val groupName: String, val code: String) : ChatRoomEvent
+    data class ShareInvite(val groupName: String, val code: String, val link: String) : ChatRoomEvent
 
     /** 이 줄(ChatRow.key)로 스크롤한다 */
     data class ScrollTo(val key: String) : ChatRoomEvent
@@ -284,7 +284,7 @@ class ChatRoomViewModel @Inject constructor(
         local.update { it.copy(inviting = true) }
         viewModelScope.launch {
             when (val result = groupRepository.issueInvite(groupId)) {
-                is ApiResult.Success -> _events.send(ChatRoomEvent.ShareInvite(uiState.value.groupName, result.value.code))
+                is ApiResult.Success -> _events.send(ChatRoomEvent.ShareInvite(uiState.value.groupName, result.value.code, result.value.link))
                 else -> _events.send(ChatRoomEvent.Message(result.toUiText()))
             }
             local.update { it.copy(inviting = false) }

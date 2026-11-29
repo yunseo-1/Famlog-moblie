@@ -45,6 +45,22 @@ class GroupStartViewModelTest {
     }
 
     @Test
+    fun 초대_링크_코드는_처음_한_번만_채우고_가입은_참여를_눌러야_한다() = runTest {
+        coEvery { groups.join("K7MPQ2XA") } returns ApiResult.Success(detail)
+        coEvery { resolver.afterJoin(detail) } returns StartDestination.Main
+
+        viewModel.prefillCode("K7MPQ2XA")
+        assertEquals("K7MPQ2XA", viewModel.state.value.code)
+        assertTrue(viewModel.state.value.canJoin)
+        coVerify(exactly = 0) { groups.join(any()) }
+
+        // 사용자가 고친 뒤 화면이 다시 만들어져도 덮어쓰지 않는다
+        viewModel.onCodeChange("ABCD-EFGH")
+        viewModel.prefillCode("K7MPQ2XA")
+        assertEquals("ABCDEFGH", viewModel.state.value.code)
+    }
+
+    @Test
     fun 참여하면_MEMBER로_들어가_역할_설정으로() = runTest {
         coEvery { groups.join("K7MPQ2XA") } returns ApiResult.Success(detail)
         coEvery { resolver.afterJoin(detail) } returns StartDestination.RoleSetup(10)
