@@ -455,6 +455,21 @@
   서비스 계정(JSON) → GitHub Secrets·Variables(목록은 release.yml 머리말), 첫 AAB 수동 업로드.
   Play 앱 서명 키·업로드 키의 SHA-1 → Google Cloud 콘솔 Android 클라이언트, 키 해시 → 카카오 콘솔, SHA-256 → 백엔드(assetlinks.json, S22-2).
 - 다음: GRP-02 초대 링크 App Links(`https://famlog.kr/invite/{code}`, autoVerify) — `famlog.kr`에 assetlinks.json이 올라간 뒤.
+- 2026-11-29 사용자 결정(백엔드 전달): Play 출시 보류, 가족 전용으로 먼저 운영. 앱 배포는 Firebase App Distribution(업로드 키로 서명한 APK를 콘솔에 직접 올림).
+  release.yml(Play 업로드)은 당분간 안 씀. Play App Signing이 없으므로 콘솔(Google·카카오)·assetlinks에는 업로드 키 지문 하나만 등록.
+
+### GRP-02 메모 (초대 링크 App Links)
+- 사용자 결정: 링크를 열면 코드만 채우고 가입은 [참여하기]를 눌러야 한다(자동 가입 없음). 공유 문구에 서버 `InviteResponse.link` + 코드 둘 다.
+- 매니페스트: MainActivity에 `autoVerify` 필터(https·`famlog.kr`·`/invite/`). `launchMode=singleTask` — standard면 메신저에서 링크를 누를 때 화면이 하나 더 생기고
+  뒤에 남은 화면의 NavHost가 PendingOpen을 먼저 가져가 링크가 사라졌다(에뮬레이터에서 재현).
+- `feature/group/InviteLink.kt`: https·`famlog.kr`·포트·사용자 정보 없음·`/invite/{8자리}`만 받고 쿼리·조각은 무시(사양서 9.4).
+  `OpenTarget.JoinInvite` → 시작 분기 뒤 그룹이 있으면 참여 화면(뒤로 가기), 그룹이 없으면 그룹 시작 화면을 코드 채운 참여 화면으로 바꿈(뒤로 가면 고르기).
+  `GroupStartViewModel.prefillCode`는 한 번만 채운다(화면이 다시 만들어져도 고친 코드를 덮지 않음).
+- 실기(2026-11-29 에뮬레이터, `pm set-app-links-user-selection`으로 도메인 승인 흉내): 앱 꺼짐·켜짐·서버 연결 실패 후 [다시 시도] 모두 코드가 채워진 참여 화면,
+  쿼리(`?role=OWNER`) 무시, 없는 코드 → "초대 코드를 다시 확인해 주세요".
+  못 본 것: 로그아웃 상태·그룹 없는 계정에서 링크(다른 계정 로그인 필요), 실제 도메인 검증(백엔드 S22-3 assetlinks.json + 업로드 키 SHA-256 뒤).
+- 로컬 서버의 초대 링크 기본값은 `famlog.app`이라 디버그에서 공유한 링크는 앱을 열지 않는다(운영은 `famlog.kr`).
+- 백엔드 요청(S22-3, 사용자 승인 대기): `/.well-known/assetlinks.json`(운영 .env의 SHA-256), `/invite/{code}` 안내 페이지(코드 표시, 웹 앱 연결 예정, noindex, 접근 로그에서 경로 가림).
 
 ## 7. 오픈 이슈
 
@@ -492,6 +507,7 @@
 | 2026-11-23 | AUTH-03 앱 | 로그인 기기 관리: 개인정보·보안 > 로그인 기기(이 기기 표시, 다른 기기 원격 로그아웃), 새 기기 로그인 알림 → 화면 | feat(AUTH-03) |
 | 2026-11-23 | SET-02 | 알림 설정: 설정 > 알림(미리보기 숨기기, 방해 금지 시간, 그룹별 알림 끄기, 기기 알림 설정 열기) | feat(SET-02) |
 | 2026-11-23 | SEC-01 | 앱 잠금: 설정 > 앱 잠금(지문·얼굴·휴대폰 잠금), 앱을 열 때·1분 넘게 나갔다 오면 잠금, 최근 앱 미리보기 가리기, 로그아웃 시 끔 | feat(SEC-01) |
+| 2026-11-29 | GRP-02 | 초대 링크 App Links: `https://famlog.kr/invite/{code}` → 코드를 채운 참여 화면(로그인·시작 분기 뒤), 공유 문구에 링크, MainActivity singleTask | feat(GRP-02) |
 | 2026-11-25 | S22 앱 | 출시 준비: 릴리스 주소·웹 주소 필수화(계정 삭제 안내 famlog.kr), 업로드 키 서명, versionCode CI 번호, 백업·기기 이전 제외, 평문 금지, Play 내부 테스트 CI | chore(S22) |
 | 2026-11-25 | S20 후속 | 로그아웃 후 같은 계정 재로그인 시 실시간 연결이 안 열리던 문제(로그아웃 때 그룹 목록 비움), 채팅 푸시 같은 messageId 한 번만, 로그인 기기에서 이 기기 "마지막 사용" 숨김 | fix(CHAT-02) |
 | 2026-11-20 | S19-1 | 채팅 후보 카드(근거 인용·추정 배지·AI 제안), Resolved Chip·5분 되돌리기, 수정 시트(SCR-13), 무시 사유, candidate.* 실시간, 원문 강조, 지운 시스템 메시지 숨김 | feat(ARC-05) |

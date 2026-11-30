@@ -135,7 +135,7 @@ fun ChatRoomScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is ChatRoomEvent.Message -> snackbarHostState.showSnackbar(event.text.asString(context))
-                is ChatRoomEvent.ShareInvite -> context.shareInvite(event.groupName, event.code)
+                is ChatRoomEvent.ShareInvite -> context.shareInvite(event.groupName, event.code, event.link)
                 is ChatRoomEvent.ScrollTo -> scrollKey = event.key
             }
         }

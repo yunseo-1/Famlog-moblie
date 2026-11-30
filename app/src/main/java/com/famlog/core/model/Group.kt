@@ -55,4 +55,4 @@ data class GroupDetail(
     fun toSummary() = GroupSummary(id, name, members.size, myRole)
 }
 
-data class Invite(val code: String, val expiresAt: String)
+data class Invite(val code: String, val link: String, val expiresAt: String)

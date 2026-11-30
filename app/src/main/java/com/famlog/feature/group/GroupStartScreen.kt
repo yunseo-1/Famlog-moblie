@@ -56,6 +56,7 @@ enum class GroupStartMode { CHOOSE, CREATE, JOIN }
  * SCR-02 그룹 시작. 그룹이 없을 때 첫 화면이고, 그룹 전환 시트(SCR-70)의 [새 그룹]·[초대 코드 참여]로도 온다.
  * [onBack]이 null이면 돌아갈 화면이 없는 첫 화면이다. 그때는 [onOpenSettings]로 설정(계정 삭제·로그아웃)에 갈 수 있다
  * (그룹이 없으면 채팅 탭의 설정 버튼에 닿지 못한다).
+ * [initialCode]는 초대 링크(GRP-02)로 왔을 때 채울 코드. 고르기 화면에서 시작해도 참여 화면을 먼저 보인다.
  */
 @Composable
 fun GroupStartScreen(
@@ -64,11 +65,13 @@ fun GroupStartScreen(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onOpenSettings: (() -> Unit)? = null,
+    initialCode: String? = null,
     viewModel: GroupStartViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var mode by rememberSaveable { mutableStateOf(initialMode) }
+    var mode by rememberSaveable { mutableStateOf(if (initialCode != null) GroupStartMode.JOIN else initialMode) }
     LaunchedEffect(viewModel) { viewModel.destinations.collect(onNavigate) }
+    LaunchedEffect(initialCode) { initialCode?.let(viewModel::prefillCode) }
 
     // 처음부터 만들기·참여로 들어왔으면 뒤로가기는 이전 화면으로, 고르기에서 들어갔으면 고르기로
     val backToChoose = mode != GroupStartMode.CHOOSE && initialMode == GroupStartMode.CHOOSE

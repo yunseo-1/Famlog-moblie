@@ -19,10 +19,11 @@ import kotlinx.serialization.Serializable
 /** SCR-00 강제 업데이트 */
 @Serializable data object ForceUpdateRoute
 
-/** SCR-02. [canGoBack]이면 그룹 전환 시트에서 온 것이라 뒤로 갈 수 있다 */
+/** SCR-02. [canGoBack]이면 그룹 전환 시트에서 온 것이라 뒤로 갈 수 있다. [inviteCode]는 초대 링크로 왔을 때 채울 코드 */
 @Serializable data class GroupStartRoute(
     val mode: GroupStartMode = GroupStartMode.CHOOSE,
     val canGoBack: Boolean = false,
+    val inviteCode: String? = null,
 )
 
 /** SCR-11 그룹 채팅방. 하단 탭 없이 전체 화면 */

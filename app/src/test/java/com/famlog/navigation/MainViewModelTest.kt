@@ -114,12 +114,13 @@ class MainViewModelTest {
     }
 
     @Test
-    fun 초대는_현재_그룹_코드를_공유한다() = runTest {
-        coEvery { groups.issueInvite(1) } returns ApiResult.Success(Invite("K7MPQ2XA", "2026-11-24T00:00:00Z"))
+    fun 초대는_현재_그룹_코드와_링크를_공유한다() = runTest {
+        coEvery { groups.issueInvite(1) } returns
+            ApiResult.Success(Invite("K7MPQ2XA", "https://famlog.kr/invite/K7MPQ2XA", "2026-11-24T00:00:00Z"))
 
         viewModel.events.test {
             viewModel.invite()
-            assertEquals(MainEvent.ShareInvite("우리 가족", "K7MPQ2XA"), awaitItem())
+            assertEquals(MainEvent.ShareInvite("우리 가족", "K7MPQ2XA", "https://famlog.kr/invite/K7MPQ2XA"), awaitItem())
         }
     }
 }

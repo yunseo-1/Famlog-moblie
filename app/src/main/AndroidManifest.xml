@@ -27,16 +27,34 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Famlog">
+        <!--
+            singleTask: 메신저·브라우저에서 초대 링크를 눌러도 화면을 하나만 둔다 (GRP-02).
+            standard면 새 화면이 겹쳐 생기고, 뒤에 남은 화면이 링크를 먼저 가져가 버린다. 알림 탭도 onNewIntent로 온다
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.Famlog"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- 초대 링크 https://famlog.kr/invite/{code} (GRP-02). famlog.kr/.well-known/assetlinks.json으로 도메인 검증 (사양서 9.4) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="famlog.kr"
+                    android:pathPrefix="/invite/"
+                    android:scheme="https" />
             </intent-filter>
         </activity>
 
