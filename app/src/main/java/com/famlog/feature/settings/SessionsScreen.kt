@@ -170,6 +170,7 @@ private fun SessionRow(session: LoginSession, now: Instant, onRevoke: (LoginSess
 private fun LoginSession.displayName(): String = deviceName ?: stringResource(
     when (platform) {
         "IOS" -> R.string.sessions_unknown_ios
+        "WEB" -> R.string.sessions_unknown_web
         else -> R.string.sessions_unknown_android
     },
 )

@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -110,6 +112,9 @@ fun ChatBubble(
 ) {
     val colors = FamTheme.colors
     val unknownName = stringResource(R.string.chat_unknown_member)
+    // 디자인 기준 200dp, 넓은 화면에서는 화면 폭의 72%까지 넓힌다
+    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val bubbleMaxWidth = maxOf(FamDimens.bubbleMaxTextWidth, windowWidth * BUBBLE_MAX_WIDTH_FRACTION)
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
@@ -132,6 +137,7 @@ fun ChatBubble(
                     modifier = Modifier.padding(bottom = FamDimens.xs),
                 )
             }
+            // 말풍선에 weight를 줘서 시각·안 읽은 수를 먼저 재고, 남은 폭 안에서 말풍선이 줄바꿈한다
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(FamDimens.xs)) {
                 if (mine) MessageMeta(message, showTime, alignEnd = true)
                 val place = message.place?.takeIf { !message.deleted }
@@ -141,15 +147,18 @@ fun ChatBubble(
                         baseUrl = mediaBaseUrl,
                         onOpen = onOpenMedia,
                         onLongPress = onLongPress,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 } else if (place != null) {
                     PlaceMessageCard(
                         card = place,
                         onClick = { onOpenPlace(place.placeId) },
                         onLongPress = onLongPress,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 } else Column(
                     modifier = Modifier
+                        .weight(1f, fill = false)
                         .clip(RoundedCornerShape(FamDimens.radiusLg))
                         .background(if (mine) colors.bubbleMine else colors.bubbleOther)
                         .combinedClickable(
@@ -157,7 +166,7 @@ fun ChatBubble(
                             onLongClick = onLongPress,
                         )
                         .padding(horizontal = FamDimens.md, vertical = FamDimens.sm)
-                        .widthIn(max = FamDimens.bubbleMaxTextWidth),
+                        .widthIn(max = bubbleMaxWidth),
                 ) {
                     message.replyTo?.takeIf { !message.deleted }?.let { ReplyQuote(it, replyName) }
                     MessageBody(message, highlights)
@@ -404,3 +413,4 @@ fun ChatInputBar(
 }
 
 private const val UNKNOWN_AVATAR = "?"
+private const val BUBBLE_MAX_WIDTH_FRACTION = 0.72f

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -270,7 +273,7 @@ private fun MonthHeader(
     }
 }
 
-/** 요일 행 + 주 × 7칸 (칸 높이 44). 일요일 숫자 text/tertiary, 공휴일은 빨간 날 (SCH-04) */
+/** 요일 행 + 주 × 7칸 (칸 높이 48 이상). 일요일 숫자 text/tertiary, 공휴일은 빨간 날 (SCH-04) */
 @Composable
 private fun MonthGrid(state: CalendarUiState, onSelectDate: (LocalDate) -> Unit) {
     val colors = FamTheme.colors
@@ -333,9 +336,11 @@ private fun DayCell(
         listOfNotNull(formatDay(date, date), holiday?.name).joinToString(", "),
         itemCount,
     )
+    // 큰 글자에서도 숫자가 동그라미 밖으로 넘치지 않게 동그라미를 sp로 잰다
+    val circleSize = with(LocalDensity.current) { 26.sp.toDp() }
     Column(
         modifier = modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .selectable(selected = selected, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -343,7 +348,7 @@ private fun DayCell(
     ) {
         Box(
             modifier = Modifier
-                .size(26.dp)
+                .size(circleSize)
                 .background(if (selected) colors.brandPrimary else colors.bgDefault, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
