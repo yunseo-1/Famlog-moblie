@@ -266,7 +266,11 @@ private fun TodoRow(todo: Todo, state: TodoUiState, onToggleDone: (Todo) -> Unit
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // 좁은 화면·큰 글자에서는 마감일이 통째로 다음 줄로 내려간다
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 // 후보 승인으로 생긴 할 일 (ARC-06). 원문 보기는 수정 시트에서
                 if (todo.source != null) ChatSourceTag(CandidateType.TODO)
                 if (assignee != null) {
@@ -282,6 +286,7 @@ private fun TodoRow(todo: Todo, state: TodoUiState, onToggleDone: (Todo) -> Unit
                         text = "· " + stringResource(if (overdue) R.string.todo_overdue else R.string.todo_due, formatDay(due, state.today)),
                         style = FamTheme.type.caption,
                         color = if (overdue) colors.statusDanger else colors.textSecondary,
+                        softWrap = false,
                     )
                 }
             }

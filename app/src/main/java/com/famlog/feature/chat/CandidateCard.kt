@@ -315,12 +315,15 @@ fun ResolvedChip(
             listOfNotNull(stringResource(candidate.resolvedRes()), deciderName).joinToString(" · ") + if (canOpen) " ·" else "",
             style = FamTheme.type.label,
             color = accent,
+            // 좁은 화면·큰 글자에서는 이 문구만 줄바꿈하고 [보기]·[되돌리기]는 한 줄로 둔다
+            modifier = Modifier.weight(1f, fill = false),
         )
         if (canOpen) {
             Text(
                 stringResource(R.string.candidate_open),
                 style = FamTheme.type.label,
                 color = accent,
+                softWrap = false,
                 modifier = Modifier
                     .heightIn(min = 24.dp)
                     .clickable(role = Role.Button, onClick = onOpen),
@@ -332,6 +335,7 @@ fun ResolvedChip(
                 style = FamTheme.type.label,
                 color = colors.textTertiary,
                 textDecoration = TextDecoration.Underline,
+                softWrap = false,
                 modifier = Modifier
                     .padding(start = FamDimens.xs)
                     .heightIn(min = 24.dp)

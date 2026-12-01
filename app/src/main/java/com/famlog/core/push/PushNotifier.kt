@@ -82,7 +82,14 @@ class PushNotifier @Inject constructor(@ApplicationContext private val context: 
                 title = context.getString(R.string.push_new_device_title),
                 text = context.getString(
                     R.string.push_new_device_text,
-                    message.deviceName ?: message.platform ?: context.getString(R.string.push_unknown_device),
+                    message.deviceName ?: context.getString(
+                        when (message.platform) {
+                            "ANDROID" -> R.string.sessions_unknown_android
+                            "IOS" -> R.string.sessions_unknown_ios
+                            "WEB" -> R.string.sessions_unknown_web
+                            else -> R.string.push_unknown_device
+                        },
+                    ),
                 ),
                 contentIntent = openSettings(EXTRA_SESSIONS, REQUEST_SESSIONS),
             )
