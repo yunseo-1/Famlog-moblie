@@ -13,6 +13,11 @@
 
     <!-- 평문 허용은 src/debug/res/xml/network_security_config.xml이 main의 같은 이름 파일을 덮어써서 적용된다 -->
     <application>
+        <!-- 디버그 빌드 크래시는 Crashlytics로 보내지 않는다 -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+
         <activity
             android:name=".debug.ExifSpikeActivity"
             android:exported="true"
