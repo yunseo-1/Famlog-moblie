@@ -8,6 +8,8 @@ plugins {
     alias(libs.plugins.hilt)
     // app/google-services.json → Firebase 설정 리소스 (FCM, S11)
     alias(libs.plugins.google.services)
+    // 릴리스 빌드의 R8 매핑 파일을 올려 크래시 위치를 읽을 수 있게 한다 (사양서 12)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 /** 소셜 로그인 키: local.properties → 환경 변수 → 빈 값 순서. 비어 있으면 해당 로그인 버튼이 "설정 필요"를 띄운다 */
@@ -70,6 +72,10 @@ android {
             // 웹 페이지(계정 삭제 안내 등). 로컬은 API 서버 루트가 웹 페이지도 제공한다
             val webBaseUrl = secret("FAMLOG_WEB_BASE_URL").ifBlank { apiBaseUrl.substringBefore("api/v1/") }
             buildConfigField("String", "WEB_BASE_URL", "\"$webBaseUrl\"")
+            // 에뮬레이터·개발 중 크래시는 모으지 않는다 (수집은 src/debug 매니페스트에서 끔)
+            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
+                mappingFileUploadEnabled = false
+            }
         }
         release {
             // 운영: https://api.famlog.kr/api/v1/ , 웹: https://famlog.kr/ (사양서 17, 백엔드 S22)
@@ -138,6 +144,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.crashlytics)
     implementation(libs.kakao.sdk.user)
     implementation(libs.kakao.map)
     implementation(libs.androidx.biometric)
