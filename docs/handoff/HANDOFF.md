@@ -124,6 +124,7 @@
 - 시작 분기 `core/data/StartResolver`: 토큰·사용자 ID 없음 → 로그인 / 그룹 없음 → SCR-02 / 현재 그룹에서 내 `familyRole` 없음 → SCR-03 / 그 외 → 채팅 탭. 서버에 닿지 못하면 [다시 시도].
 - GET /users/me가 없어 로그인 응답의 `user.id`·`lastGroupId`를 `SessionStore`(DataStore)에 저장한다. 현재 그룹은 전환 시 서버 PUT 성공 후 로컬에도 저장(GRP-03 재실행 유지).
 - 소셜 키: `local.properties`에 `FAMLOG_KAKAO_NATIVE_APP_KEY`, `FAMLOG_GOOGLE_WEB_CLIENT_ID`. 콘솔 등록은 **디버그 키**(키 해시 `WXsVqa7rwrbdsirdJT2GSnj0+so=`, SHA-1 `59:7B:…:FA:CA`)만 했다. 릴리스·Play 앱 서명 키는 S22에서 추가 등록.
+  → 2026-12-14 Google 로그인 클라이언트를 Famlog 프로젝트로 옮기고 디버그 키를 FamLog 전용으로 바꿨다 (아래 "Google 로그인 이전 메모").
   **S22 할 일**: 같은 릴리스·Play 앱 서명 키의 SHA-1을 Google Cloud 콘솔(프로젝트 `affable-curve-514603-j7`) → 사용자 인증 정보 →
   `Android key (auto created by Firebase)`의 Android 앱 제한에도 추가한다. 빠뜨리면 출시판에서 FCM 토큰 발급이 막혀 푸시가 오지 않는다 (S11 메모).
 - `googleid`는 1.1.1 고정: 1.2.x는 Kotlin 2.4로 빌드돼 현재 Kotlin 2.2.10에서 읽지 못한다. Kotlin을 올릴 때 같이 올린다.
@@ -489,6 +490,16 @@
 - 사용자 할 일: Firebase 콘솔 Crashlytics 사용 설정, 개인정보처리방침·Play 데이터 보안에 "오류 정보(크래시 기록·기기 모델·OS·무작위 설치 ID)" 추가(문서 레포).
 - 못 본 것: 실제 크래시가 콘솔에 도착하는지(업로드 키 서명 릴리스 APK 뒤).
 
+### Google 로그인 이전 메모 (2026-12-14)
+- 예전 웹 클라이언트는 어느 계정에서도 찾지 못한 프로젝트(번호 `729142892639`)에 있었다. Famlog 프로젝트(`affable-curve-514603-j7`, 번호 `911685621127`)에 웹 클라이언트 1, Android 클라이언트 1(릴리스 SHA-1 `D2:32:…:AA:CE`), Android 클라이언트 2(디버그)를 새로 만들었다.
+- Android 클라이언트는 패키지+SHA-1이 모든 GCP 프로젝트에서 유일해야 한다. 공용 `~/.android/debug.keystore` 지문(`59:7B:…`)이 예전 프로젝트에 묶여 있어 **디버그 빌드는 FamLog 전용 키 `~/.famlog/debug.jks`**(별칭 `famlogdebug`, 비밀번호 `android`)로 서명한다. 경로는 `FAMLOG_DEBUG_STORE_FILE`로 바꿀 수 있고, 파일이 없으면(CI) 기본 디버그 키.
+  - SHA-1 `23:9F:49:03:6B:37:CD:B8:E4:78:91:9F:F5:3E:BB:D0:6D:3E:4B:8C`, 카카오 키 해시 `I59JA2s3zbjkeJGf9T670G0+S4w=`. Android 클라이언트 2·Firebase `Android key` 앱 제한·카카오 키 해시에 등록함.
+  - 다른 컴퓨터에서 개발하면 이 키 파일을 같이 옮긴다(디버그 키라 비밀 아님). 서명이 바뀌어 기존 디버그 설치는 지우고 다시 설치해야 한다.
+- `FAMLOG_GOOGLE_WEB_CLIENT_ID`는 웹 클라이언트 1(`911685621127-69dd…`). 백엔드 `GOOGLE_CLIENT_ID`는 `새 웹,예전 웹` 두 개(예전 토큰 호환). Android 클라이언트 ID는 어디에도 넣지 않는다.
+- `[28444] Developer console is not set up correctly`는 serverClientId가 실제 웹 클라이언트가 아니거나, 같은 프로젝트에 패키지+SHA-1 Android 클라이언트가 없을 때 난다.
+- OAuth 동의 화면은 **테스트 모드**(테스트 사용자만 로그인). 게시하려면 famlog.kr 개인정보처리방침·약관 페이지가 먼저 있어야 한다.
+- 확인: 에뮬레이터 디버그에서 Google 로그인 → 서버 검증 → 가입 화면까지. 카카오는 계정 로그인 페이지 열림까지(실제 로그인은 사용자 확인). 운영 서버 재배포 후 릴리스 APK 로그인은 아직.
+
 ## 7. 오픈 이슈
 
 사양서 19장이 기준이다. 모바일에 직접 영향이 있는 것:
@@ -525,6 +536,7 @@
 | 2026-11-23 | AUTH-03 앱 | 로그인 기기 관리: 개인정보·보안 > 로그인 기기(이 기기 표시, 다른 기기 원격 로그아웃), 새 기기 로그인 알림 → 화면 | feat(AUTH-03) |
 | 2026-11-23 | SET-02 | 알림 설정: 설정 > 알림(미리보기 숨기기, 방해 금지 시간, 그룹별 알림 끄기, 기기 알림 설정 열기) | feat(SET-02) |
 | 2026-11-23 | SEC-01 | 앱 잠금: 설정 > 앱 잠금(지문·얼굴·휴대폰 잠금), 앱을 열 때·1분 넘게 나갔다 오면 잠금, 최근 앱 미리보기 가리기, 로그아웃 시 끔 | feat(SEC-01) |
+| 2026-12-14 | 인증 설정 | Google 로그인 클라이언트를 Famlog 프로젝트로 이전, 디버그 빌드를 FamLog 전용 디버그 키로 서명(공용 키 지문 충돌) | chore(AUTH) |
 | 2026-12-05 | 관측 | Crashlytics: 릴리스만 크래시·ANR 수집(무작위 설치 ID만, 커스텀 로그 없음), R8 매핑 업로드, 디버그는 끔 | feat(OBS) |
 | 2026-11-30 | 반응형 | 좁은 화면·큰 글자: 말풍선 시각 줄바꿈·최대 폭, Resolved Chip [보기], 할 일 마감일, 캘린더 날짜 동그라미 / 로그인 기기·푸시 "웹 브라우저" 라벨 | fix(UI) |
 | 2026-11-29 | GRP-02 | 초대 링크 App Links: `https://famlog.kr/invite/{code}` → 코드를 채운 참여 화면(로그인·시작 분기 뒤), 공유 문구에 링크, MainActivity singleTask | feat(GRP-02) |
