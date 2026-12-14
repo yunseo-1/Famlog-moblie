@@ -53,6 +53,19 @@ android {
     }
 
     signingConfigs {
+        // FamLog 전용 디버그 키. ~/.android/debug.keystore는 이 컴퓨터의 모든 프로젝트가 같이 써서
+        // Google OAuth Android 클라이언트(패키지+SHA-1은 전역 유일)가 다른 프로젝트와 겹쳤다. 없으면(CI) 기본 디버그 키
+        val famlogDebugStore = file(
+            secret("FAMLOG_DEBUG_STORE_FILE").ifBlank { "${System.getProperty("user.home")}/.famlog/debug.jks" },
+        )
+        if (famlogDebugStore.exists()) {
+            getByName("debug") {
+                storeFile = famlogDebugStore
+                storePassword = "android"
+                keyAlias = "famlogdebug"
+                keyPassword = "android"
+            }
+        }
         if (uploadStoreFile.isNotBlank()) {
             create("upload") {
                 storeFile = file(uploadStoreFile)
