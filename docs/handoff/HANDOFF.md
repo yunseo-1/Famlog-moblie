@@ -510,7 +510,9 @@
 - 디버그·릴리스 섞임: Android Studio Run은 디버그 빌드(로컬 서버 주소)로 덮어써서 "서버에 연결할 수 없어요"가 난다(실기기는 `adb reverse`가 콜드 부트·재연결 뒤 사라짐).
   서명이 달라 릴리스로 돌아가려면 지우고 다시 설치해야 하고, 지우면 앱 데이터도 사라진다. **가족 폰에는 디버그 빌드를 설치하지 않는다.**
 - S22 Ultra는 다른 사용자 공간(150)이 있어 `adb install --user 0`, `pm list packages --user 0`으로 본다. 개발자 옵션·USB 디버깅은 설치 후 꺼도 된다.
-- 업데이트: 같은 업로드 키로 서명하고 `FAMLOG_VERSION_CODE`를 올려 App Distribution에 올린다. OAuth 동의 화면이 테스트 모드라 새 가족의 Google 계정은 테스트 사용자로 추가해야 한다.
+- 업데이트: 같은 업로드 키로 서명하고 `FAMLOG_VERSION_CODE`를 올려 App Distribution에 올린다.
+  2026-12-28 versionCode 2(main `747742a`)를 App Distribution으로 부모님 두 분(테스터)에게 배포했다. **다음 빌드는 `FAMLOG_VERSION_CODE=3` 이상** (`local.properties`에 없으면 환경 변수로: `FAMLOG_VERSION_CODE=3 ./gradlew :app:assembleRelease`).
+  OAuth 동의 화면이 테스트 모드라 새 가족의 Google 계정은 테스트 사용자로 추가해야 한다.
 - release.yml을 다시 쓰려면 GitHub Secret `FAMLOG_GOOGLE_WEB_CLIENT_ID`를 새 웹 클라이언트(`911685621127-69dd…`)로 바꾼다(아직 안 바꿈).
 - 못 본 것: 앨범 탭(S23 전이라 "곧 만나요"), 디버그 빌드에서만 뜨는 "근처 기기" 권한 대화상자(원인 미조사).
 
@@ -550,6 +552,7 @@
 | 2026-11-23 | AUTH-03 앱 | 로그인 기기 관리: 개인정보·보안 > 로그인 기기(이 기기 표시, 다른 기기 원격 로그아웃), 새 기기 로그인 알림 → 화면 | feat(AUTH-03) |
 | 2026-11-23 | SET-02 | 알림 설정: 설정 > 알림(미리보기 숨기기, 방해 금지 시간, 그룹별 알림 끄기, 기기 알림 설정 열기) | feat(SET-02) |
 | 2026-11-23 | SEC-01 | 앱 잠금: 설정 > 앱 잠금(지문·얼굴·휴대폰 잠금), 앱을 열 때·1분 넘게 나갔다 오면 잠금, 최근 앱 미리보기 가리기, 로그아웃 시 끔 | feat(SEC-01) |
+| 2026-12-28 | 배포 | App Distribution 첫 배포 versionCode 2(가족 테스터 2명), 다음 빌드는 3 이상 | docs |
 | 2026-12-15 | 운영 확인 | 운영 서버 첫 가족 흐름(로그인·가입·그룹·초대 링크·채팅·사진·푸시) 실기기 확인, 푸시 원인(Firebase API 키 앱 제한 지문) 기록 | docs |
 | 2026-12-14 | 인증 설정 | Google 로그인 클라이언트를 Famlog 프로젝트로 이전, 디버그 빌드를 FamLog 전용 디버그 키로 서명(공용 키 지문 충돌) | chore(AUTH) |
 | 2026-12-05 | 관측 | Crashlytics: 릴리스만 크래시·ANR 수집(무작위 설치 ID만, 커스텀 로그 없음), R8 매핑 업로드, 디버그는 끔 | feat(OBS) |
